@@ -1,11 +1,12 @@
 "use client";
 
-import { ExternalLink, Plus } from "lucide-react";
+import { Check, ExternalLink, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { embedSnippet } from "@/lib/embed";
 import { numeral, SWATCHES, type Niggun, type SiteContent } from "@/lib/schema";
 import type { StorageMode } from "@/lib/store";
+import { BACKGROUNDS, themeCss } from "@/lib/theme";
 import { Flourish } from "../Flourish";
 import { Field } from "./Field";
 import { LinksEditor } from "./LinksEditor";
@@ -95,6 +96,7 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
   const { banner, hero } = content;
   return (
     <div>
+      <style dangerouslySetInnerHTML={{ __html: themeCss(content.background) }} />
       <div className="sticky top-0 z-20 border-b border-gold bg-parchment px-4 sm:px-8">
         <div className="mx-auto flex max-w-[960px] flex-wrap items-center gap-x-2 gap-y-1 py-2.5">
           <p className="mr-auto w-full text-[14px] sm:w-auto" role="status">
@@ -135,6 +137,26 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
             )}
           </div>
         </section>
+
+        <fieldset className="border-b border-rule px-5 sm:px-8">
+          <legend className="sr-only">Background color</legend>
+          <div className="mx-auto flex max-w-[960px] flex-wrap items-center gap-2 py-4">
+            <span className="mr-2 text-[15px]" aria-hidden="true">Background color</span>
+            {BACKGROUNDS.map((b) => {
+              const on = b.value.toLowerCase() === content.background.toLowerCase();
+              return (
+                <button key={b.value} type="button" title={b.name} aria-label={b.name} aria-pressed={on} onClick={() => patch({ background: b.value })}
+                  className="flex size-9 items-center justify-center rounded-full border border-gold" style={{ background: b.value }}>
+                  {on && <Check className="size-4 text-ink" strokeWidth={2.5} />}
+                </button>
+              );
+            })}
+            <label className="ml-1 inline-flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
+              <input type="color" value={content.background} onChange={(e) => patch({ background: e.target.value })} className="size-9 cursor-pointer rounded-sm border border-rule bg-transparent p-0.5" />
+              Any color
+            </label>
+          </div>
+        </fieldset>
 
         <div className="border-b border-rule px-5 sm:px-8">
           <div className="mx-auto max-w-[960px] py-3">
@@ -225,7 +247,7 @@ function EmbedPanel() {
           <button type="button" className="btn" onClick={copy}>{copied ? "Copied" : "Copy the code"}</button>
         </div>
         <p className="mt-1 max-w-[62ch] text-[15px] leading-relaxed">Paste this into an HTML or embed block on your site. The frame grows and shrinks to fit as melodies open and close.</p>
-        <pre tabIndex={0} aria-label="Embed code" className="mt-4 max-h-72 overflow-auto rounded-sm border border-rule bg-[#fffdf9] p-4 text-[12.5px] leading-relaxed">{code}</pre>
+        <pre tabIndex={0} aria-label="Embed code" className="mt-4 max-h-72 overflow-auto rounded-sm border border-rule bg-paper p-4 text-[12.5px] leading-relaxed">{code}</pre>
       </div>
     </section>
   );

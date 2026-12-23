@@ -70,7 +70,7 @@ export function MediaField({ kind, label, value, storage, onChange, onBusy }: Pr
       </div>
       <input ref={input} type="file" hidden accept={rules.extensions.join(",")} aria-label={`${label} file`}
         onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void send(file); }} />
-      {error && <p role="alert" className="mt-2 text-sm text-[#8a3324]">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-alert">{error}</p>}
     </div>
   );
 }

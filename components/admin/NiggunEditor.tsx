@@ -89,7 +89,7 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
                 value={item.youtubeUrl} aria-invalid={videoBad}
                 onChange={(e) => onChange({ youtubeUrl: e.target.value.trim() })}
                 onBlur={() => { const embed = toEmbedUrl(item.youtubeUrl); if (embed) onChange({ youtubeUrl: embed }); }} />
-              {videoBad && <p role="alert" className="mt-2 text-sm text-[#8a3324]">That doesn’t look like a YouTube video link.</p>}
+              {videoBad && <p role="alert" className="mt-2 text-sm text-alert">That doesn’t look like a YouTube video link.</p>}
             </div>
 
             <fieldset>

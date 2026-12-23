@@ -1,3 +1,4 @@
+import { DEFAULT_BACKGROUND } from "./theme";
 import { SWATCHES, type Niggun, type SiteContent } from "./schema";
 
 // Starting content. The stories are drafts to replace in /admin, and the
@@ -70,6 +71,7 @@ const items: Omit<Niggun, "id" | "color" | "audioUrl">[] = [
 
 export const seed: SiteContent = {
   siteName: "The Pen of the Soul",
+  background: DEFAULT_BACKGROUND,
   banner: { enabled: false, imageUrl: "", alt: "" },
   hero: {
     title: "Every Soul Has a Song",
