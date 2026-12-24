@@ -30,6 +30,8 @@ export const niggunSchema = z.object({
   tags: z.array(z.object({ label: text(60), value: text(200) })).max(12).default([]),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a color like #B89B5E"),
   audioUrl: mediaUrl.default(""),
+  imageUrl: mediaUrl.default(""),
+  imageAlt: text(300).default(""),
   youtubeUrl: text(500)
     .default("")
     .transform((v, ctx) => {
@@ -69,7 +71,7 @@ export function explainIssue(error: z.ZodError, content: unknown): string {
   const [section, index, field] = issue.path as [string, number, string];
   const c = content as Partial<SiteContent> | null;
   const names: Record<string, string> = {
-    title: "title", hook: "summary", story: "story", color: "color", audioUrl: "audio link",
+    title: "title", hook: "summary", story: "story", color: "color", audioUrl: "audio link", imageUrl: "picture link", imageAlt: "picture description",
     youtubeUrl: "YouTube link", url: "web address", label: "label", tags: "tags",
   };
   const problem = issue.code === "too_big" ? "is too long" : issue.message;

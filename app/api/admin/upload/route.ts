@@ -5,7 +5,7 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
 import { LOCAL_DIR, storageMode } from "@/lib/store";
-import { UPLOADS } from "@/lib/uploads";
+import { UPLOADS, type UploadKind } from "@/lib/uploads";
 
 const signedOut = () => NextResponse.json({ error: "You've been signed out." }, { status: 401 });
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
       request,
       body: (await request.json()) as HandleUploadBody,
       onBeforeGenerateToken: async (pathname) => {
-        const kind = pathname.startsWith("audio/") ? "audio" : pathname.startsWith("banner/") ? "banner" : null;
+        const kind = (Object.keys(UPLOADS) as UploadKind[]).find((k) => pathname.startsWith(`${k}/`));
         if (!kind) throw new Error("Unexpected upload.");
         return {
           allowedContentTypes: [...UPLOADS[kind].types],

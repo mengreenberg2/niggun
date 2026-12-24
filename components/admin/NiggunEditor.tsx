@@ -59,9 +59,9 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
       {open && (
         <div className="grid gap-8 px-5 pt-5 pb-8 md:grid-cols-2 md:gap-0">
           <div className="md:pr-8">
-            <p className="text-[13px] text-ink-soft">Story. Leave an empty line to start a new paragraph.</p>
+            <p className="text-[13px] text-ink-soft">Story. Visitors see the first sentence or two, then “Read more”. Leave an empty line to start a new paragraph.</p>
             <Field label="Full story" value={item.story} multiline onChange={(story) => onChange({ story })} className="mt-1 text-[15px] !leading-[1.65]" />
-            <p className="mt-6 text-[13px] text-ink-soft">Tags. Empty ones stay hidden.</p>
+            <p className="mt-6 text-[13px] text-ink-soft">Tags, shown after “Read more”. Empty ones stay hidden.</p>
             {item.tags.map((tag, i) => (
               <div key={i} className="flex items-center gap-3">
                 <input className="field min-h-10 !w-28 flex-none text-[14px]" aria-label={`Tag ${i + 1} name`} placeholder="Name" value={tag.label} onChange={(e) => setTag(i, { label: e.target.value })} />
@@ -84,12 +84,24 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
             </div>
 
             <div>
-              <label htmlFor={`${item.id}-video`} className="text-[13px] text-ink-soft">YouTube video (optional)</label>
+              <label htmlFor={`${item.id}-video`} className="text-[13px] text-ink-soft">YouTube video (optional), shown on the left</label>
               <input id={`${item.id}-video`} className="field mt-1 min-h-10 text-[14px]" inputMode="url" spellCheck={false} placeholder="Paste a YouTube link"
                 value={item.youtubeUrl} aria-invalid={videoBad}
                 onChange={(e) => onChange({ youtubeUrl: e.target.value.trim() })}
                 onBlur={() => { const embed = toEmbedUrl(item.youtubeUrl); if (embed) onChange({ youtubeUrl: embed }); }} />
               {videoBad && <p role="alert" className="mt-2 text-sm text-alert">That doesn’t look like a YouTube video link.</p>}
+            </div>
+
+            <div>
+              <MediaField kind="picture" label="Picture (optional), shown on the left when there’s no video" value={item.imageUrl} storage={storage} onBusy={onBusy} onChange={(imageUrl) => onChange({ imageUrl })} />
+              {item.imageUrl && (
+                <div className="mt-3 flex items-start gap-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.imageUrl} alt={item.imageAlt} className="max-h-28 max-w-[40%] rounded-sm" />
+                  <Field label="Describe the picture" value={item.imageAlt} onChange={(imageAlt) => onChange({ imageAlt })} className="text-[14px]" />
+                </div>
+              )}
+              {item.imageUrl && item.youtubeUrl && <p className="mt-2 text-[13px]">The video is showing instead. Clear the YouTube link to show this picture.</p>}
             </div>
 
             <fieldset>

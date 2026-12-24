@@ -25,7 +25,7 @@ button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 2px solid var(--color-gold-deep); outline-offset: 3px; border-radius: 3px; }
 [hidden] { display: none !important; }
 
-/* Niggun rows: gold at rest, the niggun's own color on hover, while playing and when open */
+/* Niggun rows: tinted with the niggun's own color on hover and while playing */
 .row {
   position: relative;
   border-bottom: 1px solid var(--color-rule);
@@ -43,20 +43,9 @@ button:disabled { cursor: not-allowed; }
 .row-head { transition: background-color 350ms ease; }
 .row[data-open] .row-head { background: color-mix(in srgb, var(--accent) 11%, transparent); }
 
-.play-ring {
-  border: 1.5px solid var(--color-gold);
-  color: var(--color-gold);
-  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease;
-}
-.row[data-lit] .play-ring { border-color: var(--accent); color: var(--accent); }
-.row[data-playing] .play-ring { background: var(--accent); color: #fff; }
-
 @media (hover: hover) {
-  .row:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-  .row[data-open]:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .row:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
   .row:hover::before { transform: scaleY(1); }
-  .row:hover button:not(:disabled) > .play-ring { border-color: var(--accent); color: var(--accent); }
-  .row button:not(:disabled):hover > .play-ring, .row[data-playing]:hover button > .play-ring { background: var(--accent); color: #fff; }
 }
 
 .fold {

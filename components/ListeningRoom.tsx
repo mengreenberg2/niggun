@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronDown, Pause, Play, Video, X } from "lucide-react";
-import { Fragment, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { numeral, type BottomLink, type Niggun, type SiteContent } from "@/lib/schema";
+import { splitStory } from "@/lib/teaser";
 import { Flourish } from "./Flourish";
 import { Player } from "./Player";
+import { YouTube } from "./YouTube";
 
 export function ListeningRoom({ content }: { content: SiteContent }) {
   const { siteName, banner, hero, niggunim, numerals, tagline } = content;
@@ -12,53 +14,55 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
 
   // One audio element serves every niggun, so two can never play at once.
   const audio = useRef<HTMLAudioElement>(null);
-  const places = useRef(new Map<string, number>());
   const loaded = useRef<string | null>(null);
   const [current, setCurrent] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(NaN);
+  const [places, setPlaces] = useState<Record<string, number>>({});
+  const [lengths, setLengths] = useState<Record<string, number>>({});
   const [loop, setLoop] = useState(false);
   const [muted, setMuted] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
   const [video, setVideo] = useState<string | null>(null);
 
-  function load(item: Niggun) {
-    const el = audio.current;
-    if (!el || loaded.current === item.id) return;
-    if (loaded.current) places.current.set(loaded.current, el.ended ? 0 : el.currentTime);
-    loaded.current = item.id;
-    el.src = item.audioUrl;
-    setCurrent(item.id);
-    setTime(places.current.get(item.id) ?? 0);
-    setDuration(NaN);
-    setFailed(null);
-  }
+  // Every player is on show from the start, so look up each recording's length straight away.
+  useEffect(() => {
+    const probes = niggunim.filter((n) => n.audioUrl).map((n) => {
+      const probe = new Audio();
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => setLengths((all) => ({ ...all, [n.id]: probe.duration }));
+      probe.src = n.audioUrl;
+      return probe;
+    });
+    return () => probes.forEach((probe) => { probe.onloadedmetadata = null; probe.removeAttribute("src"); });
+  }, [niggunim]);
 
   function toggle(item: Niggun) {
     const el = audio.current;
     if (!el) return;
     if (current === item.id && playing) return el.pause();
-    if (failed === item.id) loaded.current = null;
-    load(item);
+    if (loaded.current !== item.id || failed === item.id) {
+      const leaving = loaded.current;
+      if (leaving) setPlaces((all) => ({ ...all, [leaving]: el.currentTime }));
+      loaded.current = item.id;
+      el.src = item.audioUrl;
+      setCurrent(item.id);
+      setTime(places[item.id] ?? 0);
+      setFailed(null);
+    }
     setVideo(null);
     el.play().catch((error: DOMException) => {
       if (error.name !== "AbortError") setPlaying(false);
     });
   }
 
-  function expand(item: Niggun) {
-    const next = open === item.id ? null : item.id;
-    setOpen(next);
-    setVideo(null);
-    // Fetch the length ahead of time, unless something else is playing.
-    if (next && item.audioUrl && !playing) load(item);
-  }
-
-  function watch(item: Niggun) {
-    audio.current?.pause();
-    setVideo(video === item.id ? null : item.id);
+  function seek(item: Niggun, seconds: number) {
+    if (current === item.id && audio.current) {
+      audio.current.currentTime = seconds;
+      setTime(seconds);
+    } else {
+      setPlaces((all) => ({ ...all, [item.id]: seconds }));
+    }
   }
 
   return (
@@ -70,11 +74,10 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
         muted={muted}
         onLoadedMetadata={(e) => {
           const el = e.currentTarget;
-          setDuration(el.duration);
-          const place = places.current.get(loaded.current ?? "");
-          if (place) el.currentTime = place;
+          const id = loaded.current ?? "";
+          setLengths((all) => ({ ...all, [id]: el.duration }));
+          if (places[id]) el.currentTime = places[id];
         }}
-        onDurationChange={(e) => setDuration(e.currentTarget.duration)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -109,25 +112,22 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
               key={item.id}
               item={item}
               number={numeral(i + 1, numerals)}
-              open={open === item.id}
               playing={current === item.id && playing}
-              onExpand={() => expand(item)}
-              onToggle={() => toggle(item)}
               watching={video === item.id}
-              onWatch={() => watch(item)}
+              onWatch={() => { audio.current?.pause(); setVideo(item.id); }}
               player={
                 item.audioUrl ? (
                   <Player
                     id={item.id}
                     title={item.title}
                     playing={current === item.id && playing}
-                    time={current === item.id ? time : (places.current.get(item.id) ?? 0)}
-                    duration={current === item.id ? duration : NaN}
+                    time={current === item.id ? time : (places[item.id] ?? 0)}
+                    duration={lengths[item.id] ?? NaN}
                     loop={loop}
                     muted={muted}
                     error={failed === item.id}
                     onToggle={() => toggle(item)}
-                    onSeek={(s) => { if (audio.current) { audio.current.currentTime = s; setTime(s); } }}
+                    onSeek={(s) => seek(item, s)}
                     onLoop={() => setLoop(!loop)}
                     onMute={() => setMuted(!muted)}
                   />
@@ -153,109 +153,76 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
 type RowProps = {
   item: Niggun;
   number: string;
-  open: boolean;
   playing: boolean;
   watching: boolean;
   player: React.ReactNode;
-  onExpand: () => void;
-  onToggle: () => void;
   onWatch: () => void;
 };
 
-function Row({ item, number, open, playing, watching, player, onExpand, onToggle, onWatch }: RowProps) {
-  const paragraphs = item.story.split(/\n\s*\n/).filter((p) => p.trim());
-  const aside = player || item.youtubeUrl;
+function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
+  const [more, setMore] = useState(false);
+  const { teaser, rest } = splitStory(item.story);
+  const tags = item.tags.filter((t) => t.value);
+  const visual = item.youtubeUrl || item.imageUrl;
+
   return (
     <li
-      className="row"
+      className="row px-4 py-9 sm:px-6 sm:py-11"
       style={{ "--accent": item.color } as React.CSSProperties}
-      data-open={open || undefined}
-      data-playing={playing || undefined}
-      data-lit={open || playing || undefined}
+      data-open={more || undefined}
+      data-lit={playing || watching || undefined}
     >
-      <div className="row-head flex items-center gap-1 pl-3 sm:pl-4">
-        <button
-          type="button"
-          onClick={onToggle}
-          disabled={!item.audioUrl}
-          aria-label={item.audioUrl ? `${playing ? "Pause" : "Play"} ${item.title}` : `No recording yet for ${item.title}`}
-          className="flex size-11 flex-none items-center justify-center rounded-full"
-        >
-          <PlayRing playing={playing} disabled={!item.audioUrl} />
-        </button>
-        <h2 className="min-w-0 flex-1">
-          <button
-            type="button"
-            onClick={onExpand}
-            aria-expanded={open}
-            aria-controls={`${item.id}-details`}
-            className="flex w-full items-center gap-4 py-3.5 pr-3 pl-2 text-left sm:min-h-16 sm:pr-4"
-          >
-            <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-4">
-              <span className="block font-serif text-[23px] leading-tight font-semibold sm:max-w-[45%] sm:flex-none sm:text-[25px]">
-                {number}. {item.title}
-              </span>
-              {item.hook && <span className="mt-1 block text-[14px] leading-snug font-normal text-pretty text-ink/85 sm:mt-0">{item.hook}</span>}
-            </span>
-            <ChevronDown aria-hidden="true" strokeWidth={1.4} className={`size-6 flex-none text-ink-soft transition-transform duration-400 ${open ? "rotate-180" : ""}`} />
-          </button>
-        </h2>
+      <h2 className="font-serif text-[29px] leading-tight font-semibold text-balance sm:text-[34px]">{number}. {item.title}</h2>
+      {item.hook && <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-pretty sm:text-base">{item.hook}</p>}
+
+      <div className={`mt-6 grid gap-6 ${visual ? "md:grid-cols-2 md:gap-9" : ""}`}>
+        {item.youtubeUrl ? (
+          <YouTube embedUrl={item.youtubeUrl} title={item.title} active={watching} onPlay={onWatch} />
+        ) : item.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" className="mx-auto block max-h-[460px] max-w-full rounded-sm" />
+        ) : null}
+        <div className="min-w-0">
+          {player}
+          {teaser && <p className={`max-w-[68ch] text-[15px] leading-[1.65] whitespace-pre-line ${player ? "mt-4" : ""}`}>{teaser}</p>}
+          {(rest.length > 0 || tags.length > 0) && (
+            <button
+              type="button"
+              onClick={() => setMore(!more)}
+              aria-expanded={more}
+              aria-controls={`${item.id}-more`}
+              aria-label={`${more ? "Read less" : "Read more"} about ${item.title}`}
+              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium underline decoration-(--accent) decoration-2 underline-offset-[6px]"
+            >
+              {more ? "Read less" : "Read more"}
+              <ChevronDown aria-hidden="true" strokeWidth={1.6} className={`size-5 transition-transform duration-400 ${more ? "rotate-180" : ""}`} />
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className="fold" id={`${item.id}-details`} inert={!open}>
+      <div className="fold" id={`${item.id}-more`} inert={!more}>
         <div>
-          <div className={`grid gap-7 px-5 pt-6 pb-8 ${aside ? "md:grid-cols-2 md:gap-0" : ""}`}>
-            <div className={aside ? "md:pr-8" : "max-w-[68ch]"}>
-              <div className="space-y-3 text-[15px] leading-[1.65]">
-                {paragraphs.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
+          <div className="mt-6 border-t border-rule pt-6">
+            {rest.length > 0 && (
+              <div className="max-w-[75ch] space-y-3 text-[15.5px] leading-[1.7]">
+                {rest.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
               </div>
-              {item.tags.some((t) => t.value) && (
-                <dl className="mt-5 flex flex-wrap gap-2 text-[13px]">
-                  {item.tags.filter((t) => t.value).map((t, i) => (
-                    <div key={i} className="rounded-2xl bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] px-3 py-1">
-                      {t.label && <dt className="inline">{t.label}: </dt>}
-                      <dd className="inline">{t.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-            {aside && (
-              <div className="md:border-l md:border-rule md:pl-8">
-                {player}
-                {item.youtubeUrl && (
-                  <div className={player ? "mt-3" : ""}>
-                    <button type="button" onClick={onWatch} aria-expanded={watching}
-                      className="-ml-1 inline-flex min-h-11 items-center gap-2 px-1 text-[14px] underline decoration-(--accent) decoration-1 underline-offset-[6px]">
-                      {watching ? <X className="size-4" strokeWidth={1.5} /> : <Video className="size-[18px]" strokeWidth={1.5} />}
-                      {watching ? "Close the video" : "Watch the video"}
-                    </button>
-                    {open && watching && (
-                      <iframe
-                        src={`${item.youtubeUrl}?autoplay=1&rel=0&playsinline=1`}
-                        title={`Video: ${item.title}`}
-                        className="mt-2 block aspect-video w-full rounded-sm border-0 bg-ink"
-                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                      />
-                    )}
+            )}
+            {tags.length > 0 && (
+              <dl className={`flex flex-wrap gap-2 text-[13px] ${rest.length ? "mt-6" : ""}`}>
+                {tags.map((t, i) => (
+                  <div key={i} className="rounded-2xl bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] px-3 py-1">
+                    {t.label && <dt className="inline">{t.label}: </dt>}
+                    <dd className="inline">{t.value}</dd>
                   </div>
-                )}
-              </div>
+                ))}
+              </dl>
             )}
           </div>
         </div>
       </div>
     </li>
-  );
-}
-
-function PlayRing({ playing, disabled }: { playing: boolean; disabled: boolean }) {
-  return (
-    <span className={`play-ring flex size-9 items-center justify-center rounded-full ${disabled ? "opacity-40" : ""}`}>
-      {playing ? <Pause className="size-4" fill="currentColor" strokeWidth={0} /> : <Play className="ml-0.5 size-4" fill="currentColor" strokeWidth={0} />}
-    </span>
   );
 }
 

@@ -86,7 +86,7 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
     const color = SWATCHES.find((s) => !used.includes(s.value.toLowerCase())) ?? SWATCHES[content.niggunim.length % SWATCHES.length];
     patch({
       niggunim: [...content.niggunim, {
-        id, title: "New niggun", hook: "", story: "", color: color.value, audioUrl: "", youtubeUrl: "",
+        id, title: "New niggun", hook: "", story: "", color: color.value, audioUrl: "", imageUrl: "", imageAlt: "", youtubeUrl: "",
         tags: [{ label: "Origin", value: "" }, { label: "Tempo", value: "" }, { label: "Moment", value: "" }],
       }],
     });
@@ -246,7 +246,7 @@ function EmbedPanel() {
           <h2 className="mr-auto font-serif text-[25px] font-semibold">Put this on your website</h2>
           <button type="button" className="btn" onClick={copy}>{copied ? "Copied" : "Copy the code"}</button>
         </div>
-        <p className="mt-1 max-w-[62ch] text-[15px] leading-relaxed">Paste this into an HTML or embed block on your site. The frame grows and shrinks to fit as melodies open and close.</p>
+        <p className="mt-1 max-w-[62ch] text-[15px] leading-relaxed">Paste this into an HTML or embed block on your site. The frame grows and shrinks to fit when someone opens “Read more”.</p>
         <pre tabIndex={0} aria-label="Embed code" className="mt-4 max-h-72 overflow-auto rounded-sm border border-rule bg-paper p-4 text-[12.5px] leading-relaxed">{code}</pre>
       </div>
     </section>
