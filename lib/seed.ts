@@ -11,7 +11,7 @@ const tags = (origin: string, tempo: string, moment: string) => [
   { label: "Moment", value: moment },
 ];
 
-const items: Omit<Niggun, "id" | "color" | "allowDownload" | "rich" | "audioUrl" | "imageUrl" | "imageAlt">[] = [
+const items: Omit<Niggun, "id" | "color" | "chabadVideo" | "allowDownload" | "rich" | "audioUrl" | "imageUrl" | "imageAlt">[] = [
   {
     title: "Niggun HaDveikus",
     hook: "A yearning melody of deep devotion and inner stillness.",
@@ -86,6 +86,7 @@ export const seed: SiteContent = {
     color: SWATCHES[i].value,
     audioUrl: `/audio/sample-${i + 1}.mp3`,
     allowDownload: true,
+    chabadVideo: "",
     rich: [],
     imageUrl: "",
     imageAlt: "",

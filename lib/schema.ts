@@ -36,12 +36,13 @@ export const niggunSchema = z.object({
   allowDownload: z.boolean().default(true),
   imageUrl: mediaUrl.default(""),
   imageAlt: text(300).default(""),
+  chabadVideo: z.string().regex(/^((aid|iid)=[1-9]\d{0,11})?$/, "isn't a Chabad.org video").default(""),
   youtubeUrl: text(500)
     .default("")
     .transform((v, ctx) => {
       if (!v) return "";
       const embed = toEmbedUrl(v);
-      if (!embed) ctx.addIssue({ code: "custom", message: "doesn't point to a YouTube video" });
+      if (!embed) ctx.addIssue({ code: "custom", message: "doesn't point to a YouTube or Chabad.org video" });
       return embed ?? "";
     }),
 }).transform((n) => (n.rich.length ? { ...n, story: plainText(n.rich) } : n));
@@ -77,7 +78,7 @@ export function explainIssue(error: z.ZodError, content: unknown): string {
   const c = content as Partial<SiteContent> | null;
   const names: Record<string, string> = {
     title: "title", hook: "summary", story: "story", rich: "story", color: "color", audioUrl: "audio link", imageUrl: "picture link", imageAlt: "picture description",
-    youtubeUrl: "YouTube link", url: "web address", label: "label", tags: "tags",
+    youtubeUrl: "video link", chabadVideo: "video link", url: "web address", label: "label", tags: "tags",
   };
   const problem = issue.code === "too_big" ? "is too long" : issue.message;
   const phrase = problem.startsWith("needs") ? problem : `${names[field] ?? field ?? ""} ${problem}`.trim();

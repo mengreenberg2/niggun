@@ -6,6 +6,7 @@ import { numeral, type BottomLink, type Niggun, type SiteContent } from "@/lib/s
 import { storyBlocks } from "@/lib/richtext";
 import { shareLink } from "@/lib/share";
 import { splitStory } from "@/lib/teaser";
+import { ChabadVideo } from "./ChabadVideo";
 import { Flourish } from "./Flourish";
 import { Player } from "./Player";
 import { RichText } from "./RichText";
@@ -174,7 +175,7 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
   const [more, setMore] = useState(false);
   const { teaser, rest } = splitStory(storyBlocks(item));
   const tags = item.tags.filter((t) => t.value);
-  const visual = item.youtubeUrl || item.imageUrl;
+  const visual = item.chabadVideo || item.youtubeUrl || item.imageUrl;
   const row = useRef<HTMLLIElement>(null);
 
   // A shared link ends in this niggun's id: open it and bring it into view.
@@ -203,7 +204,9 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
       {item.hook && <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-pretty sm:text-base">{item.hook}</p>}
 
       <div className={`mt-6 grid ${visual ? "md:grid-cols-2 md:gap-9" : ""}`}>
-        {item.youtubeUrl ? (
+        {item.chabadVideo ? (
+          <ChabadVideo video={item.chabadVideo} title={item.title} active={watching} onPlay={onWatch} />
+        ) : item.youtubeUrl ? (
           <YouTube embedUrl={item.youtubeUrl} title={item.title} active={watching} onPlay={onWatch} />
         ) : item.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element

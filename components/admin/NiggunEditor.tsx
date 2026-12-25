@@ -5,10 +5,10 @@ import { useState } from "react";
 import { SWATCHES, type Niggun } from "@/lib/schema";
 import { storyBlocks } from "@/lib/richtext";
 import type { StorageMode } from "@/lib/store";
-import { toEmbedUrl } from "@/lib/youtube";
 import { Field } from "./Field";
 import { MediaField } from "./MediaField";
 import { StoryEditor } from "./StoryEditor";
+import { VideoField } from "./VideoField";
 
 type Props = {
   item: Niggun;
@@ -27,7 +27,6 @@ type Props = {
 export function NiggunEditor({ item, number, open, first, last, storage, onOpen, onChange, onMove, onDelete, onBusy }: Props) {
   const [confirming, setConfirming] = useState(false);
   const name = item.title || `niggun ${number}`;
-  const videoBad = item.youtubeUrl !== "" && !toEmbedUrl(item.youtubeUrl);
   const setTag = (i: number, changes: Partial<Niggun["tags"][number]>) =>
     onChange({ tags: item.tags.map((t, n) => (n === i ? { ...t, ...changes } : t)) });
 
@@ -89,14 +88,7 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
               </label>
             </div>
 
-            <div>
-              <label htmlFor={`${item.id}-video`} className="text-[13px] text-ink-soft">YouTube video (optional), shown on the left</label>
-              <input id={`${item.id}-video`} className="field mt-1 min-h-10 text-[14px]" inputMode="url" spellCheck={false} placeholder="Paste a YouTube link"
-                value={item.youtubeUrl} aria-invalid={videoBad}
-                onChange={(e) => onChange({ youtubeUrl: e.target.value.trim() })}
-                onBlur={() => { const embed = toEmbedUrl(item.youtubeUrl); if (embed) onChange({ youtubeUrl: embed }); }} />
-              {videoBad && <p role="alert" className="mt-2 text-sm text-alert">That doesn’t look like a YouTube video link.</p>}
-            </div>
+            <VideoField value={item} onChange={onChange} />
 
             <div>
               <MediaField kind="picture" label="Picture (optional), shown on the left when there’s no video" value={item.imageUrl} storage={storage} onBusy={onBusy} onChange={(imageUrl) => onChange({ imageUrl })} />
@@ -107,7 +99,7 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
                   <Field label="Describe the picture" value={item.imageAlt} onChange={(imageAlt) => onChange({ imageAlt })} className="text-[14px]" />
                 </div>
               )}
-              {item.imageUrl && item.youtubeUrl && <p className="mt-2 text-[13px]">The video is showing instead. Clear the YouTube link to show this picture.</p>}
+              {item.imageUrl && (item.youtubeUrl || item.chabadVideo) && <p className="mt-2 text-[13px]">The video is showing instead. Clear the video box to show this picture.</p>}
             </div>
 
             <fieldset>
