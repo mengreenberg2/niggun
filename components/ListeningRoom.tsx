@@ -164,9 +164,17 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
   const { teaser, rest } = splitStory(item.story);
   const tags = item.tags.filter((t) => t.value);
   const visual = item.youtubeUrl || item.imageUrl;
+  const row = useRef<HTMLLIElement>(null);
+
+  // On phones the button sits below everything it opened, so closing brings the niggun back into view.
+  function toggleOnPhone() {
+    setMore(!more);
+    if (more) setTimeout(() => row.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 450);
+  }
 
   return (
     <li
+      ref={row}
       className="row px-4 py-9 sm:px-6 sm:py-11"
       style={{ "--accent": item.color } as React.CSSProperties}
       data-open={more || undefined}
@@ -175,14 +183,15 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
       <h2 className="font-serif text-[29px] leading-tight font-semibold text-balance sm:text-[34px]">{number}. {item.title}</h2>
       {item.hook && <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed text-pretty sm:text-base">{item.hook}</p>}
 
-      <div className={`mt-6 grid gap-6 ${visual ? "md:grid-cols-2 md:gap-9" : ""}`}>
+      <div className={`mt-6 grid ${visual ? "md:grid-cols-2 md:gap-9" : ""}`}>
         {item.youtubeUrl ? (
           <YouTube embedUrl={item.youtubeUrl} title={item.title} active={watching} onPlay={onWatch} />
         ) : item.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.imageUrl} alt={item.imageAlt} loading="lazy" className="mx-auto block max-h-[460px] max-w-full rounded-sm" />
         ) : null}
-        <div className="min-w-0">
+        <div className="aside min-w-0" id={`${item.id}-aside`}>
+        <div className={visual ? "pt-6 md:pt-0" : ""}>
           {player}
           {teaser && <p className={`max-w-[68ch] text-[15px] leading-[1.65] whitespace-pre-line ${player ? "mt-4" : ""}`}>{teaser}</p>}
           {(rest.length > 0 || tags.length > 0) && (
@@ -192,18 +201,19 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
               aria-expanded={more}
               aria-controls={`${item.id}-more`}
               aria-label={`${more ? "Read less" : "Read more"} about ${item.title}`}
-              className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium underline decoration-(--accent) decoration-2 underline-offset-[6px]"
+              className="mt-1 hidden min-h-11 items-center gap-1.5 text-[15px] font-medium underline decoration-(--accent) decoration-2 underline-offset-[6px] md:inline-flex"
             >
               {more ? "Read less" : "Read more"}
               <ChevronDown aria-hidden="true" strokeWidth={1.6} className={`size-5 transition-transform duration-400 ${more ? "rotate-180" : ""}`} />
             </button>
           )}
         </div>
+        </div>
       </div>
 
       <div className="fold" id={`${item.id}-more`} inert={!more}>
         <div>
-          <div className="mt-6 border-t border-rule pt-6">
+          <div className="mt-3 md:mt-6 md:border-t md:border-rule md:pt-6">
             {rest.length > 0 && (
               <div className="max-w-[75ch] space-y-3 text-[15.5px] leading-[1.7]">
                 {rest.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
@@ -222,6 +232,20 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
           </div>
         </div>
       </div>
+
+      {(player || teaser || tags.length > 0) && (
+        <button
+          type="button"
+          onClick={toggleOnPhone}
+          aria-expanded={more}
+          aria-controls={`${item.id}-aside ${item.id}-more`}
+          aria-label={`${more ? "Less" : "More"} about ${item.title}`}
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-sm border border-(--accent) text-[15px] font-medium md:hidden"
+        >
+          {more ? "Less" : "More"}
+          <ChevronDown aria-hidden="true" strokeWidth={1.6} className={`size-5 transition-transform duration-400 ${more ? "rotate-180" : ""}`} />
+        </button>
+      )}
     </li>
   );
 }
