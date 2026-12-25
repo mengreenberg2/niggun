@@ -73,6 +73,7 @@ const items: Omit<Niggun, "id" | "color" | "chabadVideo" | "allowDownload" | "ri
 export const seed: SiteContent = {
   siteName: "The Pen of the Soul",
   background: DEFAULT_BACKGROUND,
+  darkMode: true,
   banner: { enabled: false, imageUrl: "", alt: "" },
   hero: {
     title: "Every Soul Has a Song",

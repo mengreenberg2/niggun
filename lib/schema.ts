@@ -58,6 +58,7 @@ export const linkSchema = z.object({
 export const contentSchema = z.object({
   siteName: text(120).default(""),
   background: z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a color like #F7F4EF").default(DEFAULT_BACKGROUND),
+  darkMode: z.boolean().default(true),
   banner: z.object({ enabled: z.boolean(), imageUrl: mediaUrl, alt: text(300).default("") }),
   hero: z.object({ title: text(200).min(1, "needs a title"), subtitle: text(400), intro: text(1000) }),
   numerals: z.enum(["roman", "arabic"]).default("roman"),

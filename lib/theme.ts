@@ -18,15 +18,41 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+const DARK_BACKGROUND = "#1A1D24";
+const isDark = (background: string) => luminance(background) < 0.18;
+
+/** Dark mode makes no sense on a page whose own background is already dark. */
+export const offersDark = (background: string, enabled: boolean) => enabled && !isDark(background);
+
+/** The page's own colors, plus a dark set that applies while <html data-theme="dark">. */
+export function pageCss(background: string, dark: boolean): string {
+  if (!offersDark(background, dark)) return themeCss(background);
+  return `${themeCss(background)}${themeCss(DARK_BACKGROUND, ':root[data-theme="dark"]')}:root[data-theme="dark"]{color-scheme:dark}`;
+}
+
+export const THEME_KEY = "soul-song-theme";
+
+/**
+ * Runs before the page is drawn, so it never flashes the wrong colors. It follows the
+ * visitor's device, and keeps following it, until they choose for themselves.
+ */
+export const THEME_SCRIPT = `(function () {
+  var root = document.documentElement, device = window.matchMedia("(prefers-color-scheme: dark)");
+  function chosen() { try { return localStorage.getItem("${THEME_KEY}"); } catch (e) { return null; } }
+  function apply() { root.setAttribute("data-theme", chosen() || (device.matches ? "dark" : "light")); }
+  device.addEventListener("change", apply);
+  apply();
+})();`;
+
 /** Page colors worked out from the background. On a dark one, the text turns light. */
-export function themeCss(background: string): string {
+export function themeCss(background: string, selector = ":root"): string {
   if (!/^#[0-9a-f]{6}$/i.test(background)) return "";
   const vars: Record<string, string> = { parchment: background };
   if (background.toLowerCase() !== DEFAULT_BACKGROUND.toLowerCase()) {
     vars.vellum = `color-mix(in srgb, ${background} 88%, #b89b5e)`;
     vars.rule = `color-mix(in srgb, ${background} 62%, #b89b5e)`;
   }
-  if (luminance(background) < 0.18) {
+  if (isDark(background)) {
     Object.assign(vars, {
       ink: "#f7f4ef",
       "ink-soft": `color-mix(in srgb, #f7f4ef 80%, ${background})`,
@@ -38,5 +64,5 @@ export function themeCss(background: string): string {
     // Mid tones need the strongest dark text there is.
     Object.assign(vars, { ink: "#0b0d11", "ink-soft": "#0b0d11", "gold-deep": "#0b0d11", alert: "#4a120a" });
   }
-  return `:root{${Object.entries(vars).map(([k, v]) => `--color-${k}:${v}`).join(";")}}`;
+  return `${selector}{${Object.entries(vars).map(([k, v]) => `--color-${k}:${v}`).join(";")}}`;
 }

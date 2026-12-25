@@ -155,6 +155,10 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
               <input type="color" value={content.background} onChange={(e) => patch({ background: e.target.value })} className="size-9 cursor-pointer rounded-sm border border-rule bg-transparent p-0.5" />
               Any color
             </label>
+            <label className="inline-flex min-h-10 w-full cursor-pointer items-center gap-3 text-[15px]">
+              <input type="checkbox" className="size-5 accent-[#7d6431]" checked={content.darkMode} onChange={(e) => patch({ darkMode: e.target.checked })} />
+              Offer dark mode, following each visitor’s device
+            </label>
           </div>
         </fieldset>
 

@@ -139,3 +139,10 @@ button:disabled { cursor: not-allowed; }
 }
 .icon-btn:hover:not(:disabled) { background: var(--color-vellum); color: var(--color-ink); }
 .icon-btn:disabled { opacity: 0.3; }
+
+/* Light/dark switch */
+.theme-button { box-shadow: 0 2px 10px rgb(0 0 0 / 0.14); transition: background-color 250ms ease, transform 180ms ease-out; }
+.theme-button:hover { background: var(--color-vellum); }
+.theme-button:focus-visible { border-radius: 999px; }
+.when-dark, [data-theme="dark"] .when-light { display: none; }
+[data-theme="dark"] .when-dark { display: block; }
