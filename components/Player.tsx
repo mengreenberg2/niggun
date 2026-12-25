@@ -1,5 +1,6 @@
-import { Pause, Play, Repeat, Volume2, VolumeX } from "lucide-react";
-import { useMemo } from "react";
+import { Download, Pause, Play, Repeat, Share2, Volume2, VolumeX } from "lucide-react";
+import { useMemo, useState } from "react";
+import { downloadLink, shareLink } from "@/lib/share";
 
 export function clock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
@@ -24,6 +25,8 @@ function waveFor(id: string): number[] {
 type Props = {
   id: string;
   title: string;
+  audioUrl: string;
+  allowDownload: boolean;
   playing: boolean;
   time: number;
   duration: number;
@@ -36,8 +39,17 @@ type Props = {
   onMute: () => void;
 };
 
-export function Player({ id, title, playing, time, duration, loop, muted, error, onToggle, onSeek, onLoop, onMute }: Props) {
+export function Player({ id, title, audioUrl, allowDownload, playing, time, duration, loop, muted, error, onToggle, onSeek, onLoop, onMute }: Props) {
   const bars = useMemo(() => waveFor(id), [id]);
+  const [note, setNote] = useState("");
+
+  async function share() {
+    const result = await shareLink(title, `${window.location.origin}${window.location.pathname}#${id}`);
+    setNote(result);
+    if (result === "Link copied") setTimeout(() => setNote(""), 3000);
+  }
+
+  const action = "inline-flex min-h-11 items-center gap-2 text-[14px] decoration-(--accent) underline-offset-[5px] hover:underline";
   const ready = Number.isFinite(duration) && duration > 0;
   const at = ready ? Math.min(1, time / duration) : 0;
 
@@ -92,6 +104,17 @@ export function Player({ id, title, playing, time, duration, loop, muted, error,
             </span>
           </div>
         </div>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-6">
+        <button type="button" className={action} onClick={share} aria-label={`Share ${title}`}>
+          <Share2 className="size-[17px]" strokeWidth={1.6} />Share
+        </button>
+        {allowDownload && (
+          <a className={action} {...downloadLink(audioUrl, title)} rel="noopener" aria-label={`Download ${title}`}>
+            <Download className="size-[17px]" strokeWidth={1.6} />Download
+          </a>
+        )}
+        <span role="status" className="text-[13px] break-all text-ink-soft">{note}</span>
       </div>
       {error && <p role="alert" className="mt-2 text-sm">This recording couldn’t be loaded. Please try again in a moment.</p>}
     </div>

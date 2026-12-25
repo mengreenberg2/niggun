@@ -83,6 +83,10 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
               <MediaField kind="audio" label="Recording (.mp3)" value={item.audioUrl} storage={storage} onBusy={onBusy} onChange={(audioUrl) => onChange({ audioUrl })} />
               {item.audioUrl.startsWith("/audio/sample-") && <p className="mt-2 text-[13px]">This is a placeholder tone. Upload your own recording to replace it.</p>}
               {item.audioUrl && <audio key={item.audioUrl} controls preload="none" src={item.audioUrl} className="mt-3 h-10 w-full" />}
+              <label className="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-2 text-[14px]">
+                <input type="checkbox" className="size-4 accent-[#7d6431]" checked={item.allowDownload} onChange={(e) => onChange({ allowDownload: e.target.checked })} />
+                Let visitors download this recording
+              </label>
             </div>
 
             <div>

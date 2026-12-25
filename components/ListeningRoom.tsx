@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { numeral, type BottomLink, type Niggun, type SiteContent } from "@/lib/schema";
 import { storyBlocks } from "@/lib/richtext";
+import { shareLink } from "@/lib/share";
 import { splitStory } from "@/lib/teaser";
 import { Flourish } from "./Flourish";
 import { Player } from "./Player";
@@ -122,6 +123,8 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
                   <Player
                     id={item.id}
                     title={item.title}
+                    audioUrl={item.audioUrl}
+                    allowDownload={item.allowDownload}
                     playing={current === item.id && playing}
                     time={current === item.id ? time : (places[item.id] ?? 0)}
                     duration={lengths[item.id] ?? NaN}
@@ -174,6 +177,13 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
   const visual = item.youtubeUrl || item.imageUrl;
   const row = useRef<HTMLLIElement>(null);
 
+  // A shared link ends in this niggun's id: open it and bring it into view.
+  useEffect(() => {
+    if (window.location.hash !== `#${item.id}`) return;
+    setMore(true);
+    row.current?.scrollIntoView({ block: "start" });
+  }, [item.id]);
+
   // On phones the button sits below everything it opened, so closing brings the niggun back into view.
   function toggleOnPhone() {
     setMore(!more);
@@ -183,6 +193,7 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
   return (
     <li
       ref={row}
+      id={item.id}
       className="row px-4 py-9 sm:px-6 sm:py-11"
       style={{ "--accent": item.color } as React.CSSProperties}
       data-open={more || undefined}
@@ -260,21 +271,9 @@ function BottomRow({ links, title }: { links: BottomLink[]; title: string }) {
   const [note, setNote] = useState("");
 
   async function share(link: BottomLink) {
-    const url = new URL(link.url || "/", window.location.href).href;
-    if (navigator.share) {
-      try {
-        return await navigator.share({ title, url });
-      } catch (error) {
-        if ((error as DOMException).name === "AbortError") return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      setNote("Link copied");
-      setTimeout(() => setNote(""), 3000);
-    } catch {
-      setNote(url); // Copying is blocked here, so show the address instead.
-    }
+    const result = await shareLink(title, new URL(link.url || "/", window.location.href).href);
+    setNote(result);
+    if (result === "Link copied") setTimeout(() => setNote(""), 3000);
   }
 
   const style = "inline-flex min-h-11 items-center px-2 text-[15px] decoration-gold underline-offset-[6px] hover:underline";

@@ -33,6 +33,7 @@ export const niggunSchema = z.object({
   tags: z.array(z.object({ label: text(60), value: text(200) })).max(12).default([]),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a color like #B89B5E"),
   audioUrl: mediaUrl.default(""),
+  allowDownload: z.boolean().default(true),
   imageUrl: mediaUrl.default(""),
   imageAlt: text(300).default(""),
   youtubeUrl: text(500)
