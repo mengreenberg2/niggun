@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { blockSchema, plainText } from "./richtext";
 import { DEFAULT_BACKGROUND } from "./theme";
 import { toEmbedUrl } from "./youtube";
 
@@ -26,7 +27,9 @@ export const niggunSchema = z.object({
   id: z.string().min(1).max(80),
   title: text(160).min(1, "needs a title"),
   hook: text(400).default(""),
-  story: text(20000).default(""),
+  // "rich" is the formatted story; "story" keeps the same words as plain text.
+  story: text(40000).default(""),
+  rich: z.array(blockSchema).max(400).default([]),
   tags: z.array(z.object({ label: text(60), value: text(200) })).max(12).default([]),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a color like #B89B5E"),
   audioUrl: mediaUrl.default(""),
@@ -40,7 +43,7 @@ export const niggunSchema = z.object({
       if (!embed) ctx.addIssue({ code: "custom", message: "doesn't point to a YouTube video" });
       return embed ?? "";
     }),
-});
+}).transform((n) => (n.rich.length ? { ...n, story: plainText(n.rich) } : n));
 
 export const linkSchema = z.object({
   id: z.string().min(1).max(80),
@@ -71,7 +74,7 @@ export function explainIssue(error: z.ZodError, content: unknown): string {
   const [section, index, field] = issue.path as [string, number, string];
   const c = content as Partial<SiteContent> | null;
   const names: Record<string, string> = {
-    title: "title", hook: "summary", story: "story", color: "color", audioUrl: "audio link", imageUrl: "picture link", imageAlt: "picture description",
+    title: "title", hook: "summary", story: "story", rich: "story", color: "color", audioUrl: "audio link", imageUrl: "picture link", imageAlt: "picture description",
     youtubeUrl: "YouTube link", url: "web address", label: "label", tags: "tags",
   };
   const problem = issue.code === "too_big" ? "is too long" : issue.message;

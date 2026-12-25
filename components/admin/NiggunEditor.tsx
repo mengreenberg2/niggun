@@ -3,10 +3,12 @@
 import { ArrowDown, ArrowUp, Check, ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { SWATCHES, type Niggun } from "@/lib/schema";
+import { storyBlocks } from "@/lib/richtext";
 import type { StorageMode } from "@/lib/store";
 import { toEmbedUrl } from "@/lib/youtube";
 import { Field } from "./Field";
 import { MediaField } from "./MediaField";
+import { StoryEditor } from "./StoryEditor";
 
 type Props = {
   item: Niggun;
@@ -59,8 +61,8 @@ export function NiggunEditor({ item, number, open, first, last, storage, onOpen,
       {open && (
         <div className="grid gap-8 px-5 pt-5 pb-8 md:grid-cols-2 md:gap-0">
           <div className="md:pr-8">
-            <p className="text-[13px] text-ink-soft">Story. Visitors see the first sentence or two, then “Read more”. Leave an empty line to start a new paragraph.</p>
-            <Field label="Full story" value={item.story} multiline onChange={(story) => onChange({ story })} className="mt-1 text-[15px] !leading-[1.65]" />
+            <p className="text-[13px] text-ink-soft">Story. Visitors see the first sentence or two, then “Read more”. Select words, then use the buttons to format them.</p>
+            <StoryEditor blocks={storyBlocks(item)} onChange={(rich, story) => onChange({ rich, story })} />
             <p className="mt-6 text-[13px] text-ink-soft">Tags, shown after “Read more”. Empty ones stay hidden.</p>
             {item.tags.map((tag, i) => (
               <div key={i} className="flex items-center gap-3">

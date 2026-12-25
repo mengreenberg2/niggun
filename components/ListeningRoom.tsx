@@ -3,9 +3,11 @@
 import { ChevronDown } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { numeral, type BottomLink, type Niggun, type SiteContent } from "@/lib/schema";
+import { storyBlocks } from "@/lib/richtext";
 import { splitStory } from "@/lib/teaser";
 import { Flourish } from "./Flourish";
 import { Player } from "./Player";
+import { RichText } from "./RichText";
 import { YouTube } from "./YouTube";
 
 export function ListeningRoom({ content }: { content: SiteContent }) {
@@ -161,7 +163,7 @@ type RowProps = {
 
 function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
   const [more, setMore] = useState(false);
-  const { teaser, rest } = splitStory(item.story);
+  const { teaser, rest } = splitStory(storyBlocks(item));
   const tags = item.tags.filter((t) => t.value);
   const visual = item.youtubeUrl || item.imageUrl;
   const row = useRef<HTMLLIElement>(null);
@@ -193,7 +195,7 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
         <div className="aside min-w-0" id={`${item.id}-aside`}>
         <div className={visual ? "pt-6 md:pt-0" : ""}>
           {player}
-          {teaser && <p className={`max-w-[68ch] text-[15px] leading-[1.65] whitespace-pre-line ${player ? "mt-4" : ""}`}>{teaser}</p>}
+          {teaser.length > 0 && <div className={`max-w-[68ch] text-[15px] leading-[1.65] ${player ? "mt-4" : ""}`}><RichText blocks={teaser} /></div>}
           {(rest.length > 0 || tags.length > 0) && (
             <button
               type="button"
@@ -215,9 +217,7 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
         <div>
           <div className="mt-3 md:mt-6 md:border-t md:border-rule md:pt-6">
             {rest.length > 0 && (
-              <div className="max-w-[75ch] space-y-3 text-[15.5px] leading-[1.7]">
-                {rest.map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}
-              </div>
+              <div className="max-w-[75ch] text-[15px] leading-[1.65]"><RichText blocks={rest} /></div>
             )}
             {tags.length > 0 && (
               <dl className={`flex flex-wrap gap-2 text-[13px] ${rest.length ? "mt-6" : ""}`}>
@@ -233,7 +233,7 @@ function Row({ item, number, playing, watching, player, onWatch }: RowProps) {
         </div>
       </div>
 
-      {(player || teaser || tags.length > 0) && (
+      {(player || teaser.length > 0 || tags.length > 0) && (
         <button
           type="button"
           onClick={toggleOnPhone}

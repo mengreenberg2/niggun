@@ -57,6 +57,22 @@ button:disabled { cursor: not-allowed; }
 .fold > div { overflow: hidden; min-height: 0; }
 .row[data-open] .fold { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
 
+/* Formatted story text, the same on the page and in the editor */
+.story { white-space: pre-line; overflow-wrap: anywhere; }
+.story[contenteditable] { white-space: pre-wrap; }
+.story > * + *, .story p > * + :is(ul, ol, p, h3, blockquote) { margin-top: 0.8em; }
+.story strong, .story b { font-weight: 680; }
+.story em, .story i { font-style: italic; }
+.story h3 { font-family: var(--font-serif); font-size: 1.55em; line-height: 1.2; font-weight: 600; }
+.story > h3:not(:first-child) { margin-top: 1.1em; }
+.story ul, .story ol { padding-left: 1.4em; }
+.story ul { list-style: disc; }
+.story ol { list-style: decimal; }
+.story li + li { margin-top: 0.3em; }
+.story li::marker { color: var(--accent); }
+.story blockquote { padding-left: 1em; border-left: 2px solid var(--accent); font-family: var(--font-serif); font-size: 1.3em; line-height: 1.4; font-style: italic; }
+.story a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
 /* Phones: the audio and text stay tucked away until "More" is tapped */
 @media (width < 48rem) {
   .aside {

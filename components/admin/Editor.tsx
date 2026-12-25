@@ -86,7 +86,7 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
     const color = SWATCHES.find((s) => !used.includes(s.value.toLowerCase())) ?? SWATCHES[content.niggunim.length % SWATCHES.length];
     patch({
       niggunim: [...content.niggunim, {
-        id, title: "New niggun", hook: "", story: "", color: color.value, audioUrl: "", imageUrl: "", imageAlt: "", youtubeUrl: "",
+        id, title: "New niggun", hook: "", story: "", rich: [], color: color.value, audioUrl: "", imageUrl: "", imageAlt: "", youtubeUrl: "",
         tags: [{ label: "Origin", value: "" }, { label: "Tempo", value: "" }, { label: "Moment", value: "" }],
       }],
     });
