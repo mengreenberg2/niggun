@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { numeral, type BottomLink, type Niggun, type SiteContent } from "@/lib/schema";
 import { storyBlocks } from "@/lib/richtext";
+import { offersDark } from "@/lib/theme";
 import { shareLink } from "@/lib/share";
 import { splitStory } from "@/lib/teaser";
 import { ChabadVideo } from "./ChabadVideo";
@@ -15,6 +16,8 @@ import { YouTube } from "./YouTube";
 export function ListeningRoom({ content }: { content: SiteContent }) {
   const { siteName, banner, hero, niggunim, numerals, closing, tagline } = content;
   const links = content.links.filter((l) => l.kind === "share" || l.url);
+
+  const darkBanner = banner.enabled && offersDark(content.background, content.darkMode) ? banner.darkImageUrl : "";
 
   // One audio element serves every niggun, so two can never play at once.
   const audio = useRef<HTMLAudioElement>(null);
@@ -91,7 +94,12 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
 
       {banner.enabled && banner.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={banner.imageUrl} alt={banner.alt} className="block max-h-[420px] w-full object-cover" />
+        <img src={banner.imageUrl} alt={banner.alt} loading={darkBanner ? "lazy" : undefined} className={`max-h-[420px] w-full object-cover ${darkBanner ? "when-light" : ""}`} />
+      )}
+      {darkBanner && (
+        // Lazy, so each visitor only downloads the banner they see.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={darkBanner} alt={banner.alt} loading="lazy" className="when-dark max-h-[420px] w-full object-cover" />
       )}
 
       {siteName && (

@@ -74,7 +74,7 @@ export const seed: SiteContent = {
   siteName: "The Pen of the Soul",
   background: DEFAULT_BACKGROUND,
   darkMode: true,
-  banner: { enabled: false, imageUrl: "", alt: "" },
+  banner: { enabled: false, imageUrl: "", darkImageUrl: "", alt: "" },
   hero: {
     title: "Every Soul Has a Song",
     subtitle: "Words are the pen of the heart, and melody is the pen of the soul.",

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { embedSnippet } from "@/lib/embed";
 import { numeral, SWATCHES, type Niggun, type SiteContent } from "@/lib/schema";
 import type { StorageMode } from "@/lib/store";
-import { BACKGROUNDS, themeCss } from "@/lib/theme";
+import { BACKGROUNDS, offersDark, themeCss } from "@/lib/theme";
 import { Flourish } from "../Flourish";
 import { Field } from "./Field";
 import { LinksEditor } from "./LinksEditor";
@@ -131,7 +131,16 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
                 ) : (
                   <p className="border border-dashed border-gold py-10 text-center text-[14px] text-ink-soft">No image yet. A wide one works best, about 2000 × 500.</p>
                 )}
-                <MediaField kind="banner" label="Banner image" value={banner.imageUrl} storage={storage} onBusy={onBusy} onChange={(imageUrl) => setContent((c) => ({ ...c, banner: { ...c.banner, imageUrl } }))} />
+                <MediaField kind="banner" label={offersDark(content.background, content.darkMode) ? "Light mode banner" : "Banner image"} value={banner.imageUrl} storage={storage} onBusy={onBusy} onChange={(imageUrl) => setContent((c) => ({ ...c, banner: { ...c.banner, imageUrl } }))} />
+                {offersDark(content.background, content.darkMode) && (
+                  <div className="space-y-4">
+                    {banner.darkImageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={banner.darkImageUrl} alt={banner.alt} className="max-h-[300px] w-full object-cover" />
+                    )}
+                    <MediaField kind="banner" label="Dark mode banner (optional). Without one, the banner above shows in both." value={banner.darkImageUrl} storage={storage} onBusy={onBusy} onChange={(darkImageUrl) => setContent((c) => ({ ...c, banner: { ...c.banner, darkImageUrl } }))} />
+                  </div>
+                )}
                 <Field label="Describe the image, for visitors who can’t see it" value={banner.alt} onChange={(alt) => patch({ banner: { ...banner, alt } })} className="text-[14px]" />
               </div>
             )}
