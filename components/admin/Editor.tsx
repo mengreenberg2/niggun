@@ -203,6 +203,11 @@ export function Editor({ initial, storage }: { initial: SiteContent; storage: St
 
         <footer className="border-t border-gold bg-vellum px-5 py-8 sm:px-8">
           <div className="mx-auto max-w-[960px]">
+            <p className="text-[13px] text-ink-soft">Bottom of the page. Empty lines stay hidden.</p>
+            <div className="mx-auto max-w-[680px] pb-10">
+              <Field label="Bottom heading" value={content.closing.title} onChange={(title) => patch({ closing: { ...content.closing, title } })} className="text-center font-serif text-[30px] leading-tight font-semibold sm:text-[36px]" />
+              <Field label="Bottom text" value={content.closing.text} multiline onChange={(text) => patch({ closing: { ...content.closing, text } })} className="mt-2 text-center text-[15px] leading-relaxed sm:text-base" />
+            </div>
             <h2 className="font-serif text-[25px] font-semibold">Bottom links</h2>
             {content.links.length === 0 && <p className="mt-1 text-[15px]">None yet, so visitors don’t see this row. Add one whenever you’re ready.</p>}
             <LinksEditor links={content.links} onChange={(links) => patch({ links })} onMove={(i, by) => patch({ links: moved(content.links, i, by) })} />

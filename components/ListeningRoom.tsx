@@ -11,7 +11,7 @@ import { RichText } from "./RichText";
 import { YouTube } from "./YouTube";
 
 export function ListeningRoom({ content }: { content: SiteContent }) {
-  const { siteName, banner, hero, niggunim, numerals, tagline } = content;
+  const { siteName, banner, hero, niggunim, numerals, closing, tagline } = content;
   const links = content.links.filter((l) => l.kind === "share" || l.url);
 
   // One audio element serves every niggun, so two can never play at once.
@@ -140,11 +140,17 @@ export function ListeningRoom({ content }: { content: SiteContent }) {
         </ol>
       </div>
 
-      {(links.length > 0 || tagline) && (
+      {(links.length > 0 || closing.title || closing.text || tagline) && (
         <footer className="border-t border-gold bg-vellum text-center">
+          {(closing.title || closing.text) && (
+            <div className={`mx-auto max-w-[680px] px-5 pt-10 sm:pt-12 ${links.length ? "pb-2" : "pb-10"}`}>
+              {closing.title && <h2 className="font-serif text-[30px] leading-tight font-semibold text-balance sm:text-[36px]">{closing.title}</h2>}
+              {closing.text && <p className="mt-3 text-[15px] leading-relaxed text-pretty whitespace-pre-line sm:text-base">{closing.text}</p>}
+            </div>
+          )}
           {links.length > 0 && <BottomRow links={links} title={hero.title} />}
           {tagline && (
-            <p className={`px-5 py-4 font-serif text-[17px] italic ${links.length ? "border-t border-rule" : ""}`}>{tagline}</p>
+            <p className={`px-5 py-4 font-serif text-[17px] italic ${links.length || closing.title || closing.text ? "border-t border-rule" : ""}`}>{tagline}</p>
           )}
         </footer>
       )}

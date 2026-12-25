@@ -61,6 +61,7 @@ export const contentSchema = z.object({
   numerals: z.enum(["roman", "arabic"]).default("roman"),
   niggunim: z.array(niggunSchema).max(100),
   links: z.array(linkSchema).max(12).default([]),
+  closing: z.object({ title: text(200), text: text(2000) }).default({ title: "", text: "" }),
   tagline: text(200).default(""),
 });
 

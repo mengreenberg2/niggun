@@ -2,6 +2,7 @@ import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { del, list, put } from "@vercel/blob";
+import { addClosing } from "./closing";
 import { contentSchema, type SiteContent } from "./schema";
 import { seed } from "./seed";
 
@@ -49,7 +50,7 @@ export async function readContent(): Promise<SiteContent> {
       throw error;
     }
   }
-  return contentSchema.parse(raw);
+  return contentSchema.parse(addClosing(raw));
 }
 
 export async function writeContent(content: SiteContent): Promise<void> {

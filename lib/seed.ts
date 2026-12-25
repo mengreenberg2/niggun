@@ -1,3 +1,4 @@
+import { CLOSING, CLOSING_LINKS } from "./closing";
 import { DEFAULT_BACKGROUND } from "./theme";
 import { SWATCHES, type Niggun, type SiteContent } from "./schema";
 
@@ -88,6 +89,7 @@ export const seed: SiteContent = {
     imageUrl: "",
     imageAlt: "",
   })),
-  links: [],
+  links: CLOSING_LINKS,
+  closing: CLOSING,
   tagline: "Find Your Song",
 };
